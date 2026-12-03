@@ -1,0 +1,46 @@
+name: go-check
+
+# Reusable gate for a Go repo: set up Go from go.mod, optionally install a factory release, then
+# `make check`. Call it with
+#   uses: KaaS-team/.github/.github/workflows/go-check.yml@v2
+on:
+  workflow_call:
+    inputs:
+      runner:
+        description: Public repos use ubuntu-latest, private repos ubicloud-standard-2.
+        type: string
+        default: ubuntu-latest
+      go-version-file:
+        type: string
+        default: go.mod
+      factory-version:
+        description: A factory release tag such as v9.1.0 to install on PATH with install.sh. Empty installs none.
+        type: string
+        default: ""
+      command:
+        type: string
+        default: make check
+      timeout-minutes:
+        description: A pull request gets at most 3 minutes of CI.
+        type: number
+        default: 3
+
+jobs:
+  check:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: ${{ inputs.go-version-file }}
+      - name: Install the factory release
+        if: ${{ inputs.factory-version != '' }}
+        env:
+          FACTORY_VERSION: ${{ inputs.factory-version }}
+        run: |
+          curl -fsSL "https://raw.githubusercontent.com/KaaS-team/factory/$FACTORY_VERSION/install.sh" | sh -s -- --version "$FACTORY_VERSION" --dir "$HOME/.local/bin"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - run: ${{ inputs.command }}
