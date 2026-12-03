@@ -46,17 +46,17 @@ ok   this repo passes
 
 The docs check fails when a relative link in any markdown file points to a missing file, or when a `sh` or `bash` block in this README names a script or make target that does not exist.
 
-The workflow check fails when `go-check.yml` or `node-check.yml` is missing, when a workflow is not reusable, when an action is not pinned to `@vN` or a commit sha, or when a workflow still uses the old JavaScript runtime. It checks the staged files in `ci/` and every live workflow that has no staged replacement and is not listed in `ci/remove.txt`.
+The workflow check fails when `go-check.yml` or `node-check.yml` is missing, when a workflow is not reusable, when an action is not pinned to `@vN` or a commit sha, or when a workflow still uses the old JavaScript runtime. It checks every live workflow, plus any change staged in `ci/`.
 
 ## What is here
 
 | Path | What it is |
 |---|---|
 | `profile/README.md` | The org profile page shown on github.com/KaaS-team. Keep its repo table in step with the org's public repos. |
-| `.github/workflows/go-check.yml` | Reusable workflow: set up Go from `go.mod`, optionally install a factory release, then run `make check`. Staged in `ci/`. |
-| `.github/workflows/node-check.yml` | Reusable workflow: set up Node, run `npm ci`, then `npm test`. Staged in `ci/`. |
+| `.github/workflows/go-check.yml` | Reusable workflow: set up Go from `go.mod`, optionally install a factory release, then run `make check`. |
+| `.github/workflows/node-check.yml` | Reusable workflow: set up Node, run `npm ci`, then `npm test`. |
 | `.github/workflows/dco.yml` | Reusable workflow: every commit in a pull request must carry a matching `Signed-off-by` line. |
-| `.github/workflows/mutations.yml` | Reusable workflow: set up Go or Node, then run `make check-mutations`. Staged in `ci/`. |
+| `.github/workflows/mutations.yml` | Reusable workflow: set up Go or Node, then run `make check-mutations`. |
 | `ci/` | Workflow changes staged for a person to apply; cloud sessions cannot push `.github/workflows`. See [ci/README.md](ci/README.md). |
 | `scripts/apply-ci.sh` | Copies the staged workflows into `.github/workflows` and deletes the ones `ci/remove.txt` lists. |
 | `scripts/check-docs.sh` | The docs check. |
@@ -64,7 +64,7 @@ The workflow check fails when `go-check.yml` or `node-check.yml` is missing, whe
 | `tests/check-docs-test.sh` | Tests for the docs check, using temporary fixture directories. |
 | `tests/check-workflows-test.sh` | Tests for the workflow check, using temporary fixture directories. |
 
-The workflows target the Go factory (a single `factory` binary) and Node repos. The old JavaScript-runtime check workflow is retired: `ci/remove.txt` lists it for deletion.
+The workflows target the Go factory (a single `factory` binary) and Node repos. The old JavaScript-runtime check workflow is retired and deleted.
 
 ## Using a workflow
 
