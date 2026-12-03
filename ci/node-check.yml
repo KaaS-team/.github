@@ -1,0 +1,36 @@
+name: node-check
+
+# Reusable gate for a Node repo: set up Node, `npm ci`, then the check command. Call it with
+#   uses: KaaS-team/.github/.github/workflows/node-check.yml@v2
+on:
+  workflow_call:
+    inputs:
+      runner:
+        description: Public repos use ubuntu-latest, private repos ubicloud-standard-2.
+        type: string
+        default: ubuntu-latest
+      node-version:
+        type: string
+        default: "22"
+      command:
+        type: string
+        default: npm test
+      timeout-minutes:
+        description: A pull request gets at most 3 minutes of CI.
+        type: number
+        default: 3
+
+jobs:
+  check:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: npm
+      - run: npm ci
+      - run: ${{ inputs.command }}

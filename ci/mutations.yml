@@ -1,0 +1,43 @@
+name: mutations
+
+# Every check must bite. Slow, so callers run it nightly and on changes to tests, not on every push.
+# Set go-version-file for a Go repo or node-version for a Node repo, then `make check-mutations` runs.
+#   uses: KaaS-team/.github/.github/workflows/mutations.yml@v2
+on:
+  workflow_call:
+    inputs:
+      runner:
+        type: string
+        default: ubuntu-latest
+      go-version-file:
+        description: Set up Go from this file, for example go.mod. Empty skips Go.
+        type: string
+        default: ""
+      node-version:
+        description: Set up this Node version and run npm ci. Empty skips Node.
+        type: string
+        default: ""
+      timeout-minutes:
+        description: Nightly runs get at most 9 minutes.
+        type: number
+        default: 9
+
+jobs:
+  check-mutations:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        if: ${{ inputs.go-version-file != '' }}
+        with:
+          go-version-file: ${{ inputs.go-version-file }}
+      - uses: actions/setup-node@v4
+        if: ${{ inputs.node-version != '' }}
+        with:
+          node-version: ${{ inputs.node-version }}
+      - if: ${{ inputs.node-version != '' }}
+        run: npm ci
+      - run: make check-mutations
